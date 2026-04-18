@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String?
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model HomeSettings {
+  id        Int      @id @default(autoincrement())
+  banner    String?
+  quote     String?
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id          Int           @id @default(autoincrement())
+  name        String
+  status      Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+
+  subcategories Subcategory[]
+  contents      ContentItem[]
+}
+
+model Subcategory {
+  id          Int        @id @default(autoincrement())
+  name        String
+  categoryId  Int
+  status      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+
+  category    Category   @relation(fields: [categoryId], references: [id])
+  contents    ContentItem[]
+}
+
+model ContentItem {
+  id            Int        @id @default(autoincrement())
+  title         String
+  description   String?
+  image         String?
+  categoryId    Int
+  subcategoryId Int
+  status        Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+
+  category      Category   @relation(fields: [categoryId], references: [id])
+  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
+}
+
+model AartiBhajan {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  content     String?   // text
+  audio       String?   // audio file path
+  image       String?
+  status      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+}
