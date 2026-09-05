@@ -3,7 +3,7 @@ const prisma = new PrismaClient();
 
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { successResponse, errorResponse } = require('../utils/response');
+const { successResponse } = require('../utils/response');
 
 // Register Admin
 exports.registerAdmin = async (req, res) => {
@@ -15,7 +15,10 @@ exports.registerAdmin = async (req, res) => {
         });
 
         if (existingAdmin) {
-            return res.status(400).json({ message: "Admin already exists" });
+            return res.status(400).json({
+                success: false,
+                message: "Admin already exists"
+            });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -28,44 +31,88 @@ exports.registerAdmin = async (req, res) => {
             }
         });
 
-        return successResponse(res, "Admin registered successfully", admin);
+        return successResponse(
+            res,
+            "Admin registered successfully",
+            {
+                id: admin.id,
+                name: admin.name,
+                email: admin.email
+            }
+        );
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
     }
 };
+
 
 // Login Admin
 exports.loginAdmin = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "JWT_SECRET is not configured"
+            });
+        }
+
         const admin = await prisma.admin.findUnique({
             where: { email }
         });
 
         if (!admin) {
-            return res.status(400).json({ message: "Invalid email or password" });
+            return res.status(400).json({
+                success: false,
+                message: "Invalid email or password"
+            });
         }
 
-        const isMatch = await bcrypt.compare(password, admin.password);
+        const isMatch = await bcrypt.compare(
+            password,
+            admin.password
+        );
 
         if (!isMatch) {
-            return res.status(400).json({ message: "Invalid email or password" });
+            return res.status(400).json({
+                success: false,
+                message: "Invalid email or password"
+            });
         }
 
         const token = jwt.sign(
-            { id: admin.id },
-            process.env.JWT_SECRET || "secret123",
-            { expiresIn: "7d" }
+            {
+                id: admin.id,
+                email: admin.email
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "7d"
+            }
         );
 
-        return successResponse(res, "Login successful", {
-            token,
-            admin
-        });
+        return successResponse(
+            res,
+            "Login successful",
+            {
+                token,
+                admin: {
+                    id: admin.id,
+                    name: admin.name,
+                    email: admin.email
+                }
+            }
+        );
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
     }
 };

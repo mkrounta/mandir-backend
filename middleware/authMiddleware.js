@@ -14,9 +14,13 @@ exports.verifyToken = (req, res, next) => {
             return res.status(401).json({ message: "Invalid token format" });
         }
 
+        if (!process.env.JWT_SECRET) {
+            return errorResponse(res, "JWT_SECRET is not configured", 500);
+        }
+
         const decoded = jwt.verify(
             token,
-            process.env.JWT_SECRET || "secret123"
+            process.env.JWT_SECRET
         );
 
         req.admin = decoded;

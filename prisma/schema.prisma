@@ -16,62 +16,587 @@ model Admin {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String?
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
+  id           Int           @id @default(autoincrement())
+  name         String?
+  email        String        @unique
+  password     String
+  phone        String?
+  image        String?
+  status       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  pujaBookings PujaBooking[]
 }
+
+//
+// =========================
+// HOME
+// =========================
+//
 
 model HomeSettings {
-  id        Int      @id @default(autoincrement())
-  banner    String?
-  quote     String?
-  createdAt DateTime @default(now())
+  id        Int           @id @default(autoincrement())
+  greeting  String?
+  createdAt DateTime      @default(now())
+  sections  HomeSection[]
 }
 
-model Category {
-  id          Int           @id @default(autoincrement())
+model HomeSection {
+  id             Int      @id @default(autoincrement())
+  homeSettingsId Int
+  title          String
+  subtitle       String?
+  status         Boolean  @default(true)
+  displayOrder   Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  homeSettings HomeSettings @relation(fields: [homeSettingsId], references: [id], onDelete: Cascade)
+  items        HomeItem[]
+
+  @@index([homeSettingsId])
+  @@index([status, displayOrder])
+}
+
+model HomeItem {
+  id            Int      @id @default(autoincrement())
+  homeSectionId Int
+  title         String
+  subtitle      String?
+  description   String?
+  image         String?
+  icon          String?
+  linkType      String?
+  linkId        Int?
+  status        Boolean  @default(true)
+  displayOrder  Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  homeSection HomeSection @relation(fields: [homeSectionId], references: [id], onDelete: Cascade)
+
+  @@index([homeSectionId])
+  @@index([status, displayOrder])
+}
+
+//
+// =========================
+// TEMPLE CATEGORY
+// =========================
+//
+
+model TempleCategory {
+  id           Int      @id @default(autoincrement())
+  name         String
+  description  String?
+  image        String?
+  status       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  temples Temple[]
+
+  @@index([status, displayOrder])
+}
+
+//
+// =========================
+// TEMPLE
+// =========================
+//
+
+model Temple {
+  id          Int     @id @default(autoincrement())
   name        String
-  status      Boolean       @default(true)
-  createdAt   DateTime      @default(now())
+  description String?
+  history     String?
+  image       String?
+
+  address String?
+  city    String?
+  state   String?
+  country String?
+
+  latitude  Decimal? @db.Decimal(10, 7)
+  longitude Decimal? @db.Decimal(10, 7)
+
+  contactNumber String?
+
+  rating      Decimal? @db.Decimal(3, 2)
+  reviewCount Int      @default(0)
+
+  isPopular    Boolean @default(false)
+  status       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  categoryId Int?
+
+  createdAt DateTime @default(now())
+
+  category TempleCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  timings  TempleTiming[]
+
+  @@index([categoryId])
+  @@index([status, displayOrder])
+  @@index([isPopular])
+  @@index([city])
+  @@index([state])
+}
+
+//
+// =========================
+// TEMPLE TIMING
+// =========================
+//
+
+model TempleTiming {
+  id           Int      @id @default(autoincrement())
+  templeId     Int
+  title        String
+  startTime    String?
+  endTime      String?
+  status       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  temple Temple @relation(fields: [templeId], references: [id], onDelete: Cascade)
+
+  @@index([templeId])
+  @@index([status, displayOrder])
+}
+
+//
+// =========================
+// SPIRITUAL CONTENT
+// =========================
+//
+
+model Category {
+  id           Int      @id @default(autoincrement())
+  name         String
+  status       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
 
   subcategories Subcategory[]
   contents      ContentItem[]
+
+  @@index([status, displayOrder])
 }
 
 model Subcategory {
-  id          Int        @id @default(autoincrement())
-  name        String
-  categoryId  Int
-  status      Boolean    @default(true)
-  createdAt   DateTime   @default(now())
+  id           Int      @id @default(autoincrement())
+  name         String
+  categoryId   Int
+  status       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
 
-  category    Category   @relation(fields: [categoryId], references: [id])
-  contents    ContentItem[]
+  category Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  contents ContentItem[]
+
+  @@index([categoryId])
+  @@index([status, displayOrder])
 }
 
 model ContentItem {
-  id            Int        @id @default(autoincrement())
-  title         String
-  description   String?
-  image         String?
-  categoryId    Int
-  subcategoryId Int
-  status        Boolean    @default(true)
-  createdAt     DateTime   @default(now())
+  id               Int      @id @default(autoincrement())
+  title            String
+  shortDescription String?
+  description      String?
+  image            String?
+  audio            String?
+  categoryId       Int
+  subcategoryId    Int
+  status           Boolean  @default(true)
+  displayOrder     Int      @default(0)
+  createdAt        DateTime @default(now())
 
-  category      Category   @relation(fields: [categoryId], references: [id])
-  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  subcategory Subcategory @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@index([subcategoryId])
+  @@index([status, displayOrder])
 }
 
+//
+// =========================
+// AARTI / BHAJAN
+// =========================
+//
+
 model AartiBhajan {
-  id          Int      @id @default(autoincrement())
-  title       String
-  description String?
-  content     String?   // text
-  audio       String?   // audio file path
-  image       String?
-  status      Boolean   @default(true)
-  createdAt   DateTime  @default(now())
+  id           Int      @id @default(autoincrement())
+  title        String
+  description  String?
+  content      String?
+  audio        String?
+  image        String?
+  type         String
+  status       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+//
+// =========================
+// PUJA
+// =========================
+//
+
+model Puja {
+  id               Int     @id @default(autoincrement())
+  title            String
+  shortDescription String?
+  description      String?
+  image            String?
+
+  duration String?
+  location String?
+
+  price Decimal @db.Decimal(10, 2)
+
+  benefits Json?
+  includes Json?
+
+  status       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+
+  bookings PujaBooking[]
+
+  @@index([status, displayOrder])
+}
+
+//
+// =========================
+// PUJA BOOKING
+// =========================
+//
+
+model PujaBooking {
+  id Int @id @default(autoincrement())
+
+  bookingId String @unique
+
+  pujaId Int
+  userId Int
+
+  bookingDate  DateTime
+  participants Int      @default(1)
+
+  amount      Decimal @db.Decimal(10, 2)
+  totalAmount Decimal @db.Decimal(10, 2)
+
+  paymentMethod String?
+  paymentStatus String  @default("pending")
+  bookingStatus String  @default("pending")
+
+  createdAt DateTime @default(now())
+
+  puja Puja @relation(fields: [pujaId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([pujaId])
+  @@index([userId])
+  @@index([bookingDate])
+  @@index([paymentStatus])
+  @@index([bookingStatus])
+}
+
+//
+// =========================
+// YOGA HOME
+// =========================
+//
+
+model YogaHomeSettings {
+  id        Int      @id @default(autoincrement())
+  title     String?  @default("Yoga")
+  subtitle  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  banners  YogaHomeBanner[]
+  sections YogaHomeSection[]
+}
+
+model YogaHomeBanner {
+  id           Int      @id @default(autoincrement())
+  title        String
+  subtitle     String?
+  description  String?
+  image        String?
+  buttonText   String?
+  linkType     String?
+  linkId       Int?
+  status       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  homeSettingsId Int
+  homeSettings   YogaHomeSettings @relation(fields: [homeSettingsId], references: [id], onDelete: Cascade)
+
+  @@index([homeSettingsId])
+  @@index([status, displayOrder])
+}
+
+model YogaHomeSection {
+  id           Int      @id @default(autoincrement())
+  title        String
+  subtitle     String?
+  sectionType  String
+  status       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  homeSettingsId Int
+  homeSettings   YogaHomeSettings @relation(fields: [homeSettingsId], references: [id], onDelete: Cascade)
+
+  items YogaHomeItem[]
+
+  @@index([homeSettingsId])
+  @@index([status, displayOrder])
+}
+
+model YogaHomeItem {
+  id           Int      @id @default(autoincrement())
+  title        String
+  subtitle     String?
+  description  String?
+  image        String?
+  icon         String?
+  linkType     String?
+  linkId       Int?
+  status       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  sectionId Int
+  section   YogaHomeSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@index([sectionId])
+  @@index([status, displayOrder])
+}
+
+//
+// =========================
+// YOGA TEACHER
+// =========================
+//
+
+model YogaTeacher {
+  id             Int     @id @default(autoincrement())
+  name           String
+  profileImage   String?
+  bio            String?
+  specialization String?
+  experience     String?
+  languages      Json?
+  location       String?
+
+  rating      Decimal? @db.Decimal(3, 2)
+  reviewCount Int      @default(0)
+
+  status       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  classes   YogaClass[]
+  workshops YogaWorkshop[]
+
+  @@index([status, displayOrder])
+  @@index([location])
+}
+
+//
+// =========================
+// YOGA CLASS
+// =========================
+//
+
+model YogaClass {
+  id               Int     @id @default(autoincrement())
+  title            String
+  shortDescription String?
+  description      String?
+  image            String?
+
+  duration String?
+  level    String?
+
+  location String?
+
+  price Decimal @db.Decimal(10, 2)
+
+  whatYouNeed Json?
+  benefits    Json?
+
+  rating      Decimal? @db.Decimal(3, 2)
+  reviewCount Int      @default(0)
+
+  status       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  teacherId Int?
+  teacher   YogaTeacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+
+  schedules YogaClassSchedule[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([teacherId])
+  @@index([status, displayOrder])
+  @@index([level])
+  @@index([location])
+}
+
+//
+// =========================
+// YOGA CLASS SCHEDULE
+// =========================
+//
+
+model YogaClassSchedule {
+  id Int @id @default(autoincrement())
+
+  yogaClassId Int
+  yogaClass   YogaClass @relation(fields: [yogaClassId], references: [id], onDelete: Cascade)
+
+  date      DateTime
+  startTime String?
+  endTime   String?
+
+  status       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([yogaClassId])
+  @@index([date])
+  @@index([status, date])
+}
+
+//
+// =========================
+// YOGA RETREAT
+// =========================
+//
+
+model YogaRetreat {
+  id               Int     @id @default(autoincrement())
+  title            String
+  shortDescription String?
+  description      String?
+
+  image   String?
+  gallery Json?
+
+  location        String?
+  destinationType String?
+
+  days   Int?
+  nights Int?
+
+  price Decimal @db.Decimal(10, 2)
+
+  rating      Decimal? @db.Decimal(3, 2)
+  reviewCount Int      @default(0)
+
+  meals      Json?
+  sessions   Json?
+  meditation Json?
+  activities Json?
+  amenities  Json?
+  includes   Json?
+
+  status       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, displayOrder])
+  @@index([location])
+  @@index([destinationType])
+}
+
+//
+// =========================
+// YOGA WORKSHOP
+// =========================
+//
+
+model YogaWorkshop {
+  id               Int     @id @default(autoincrement())
+  title            String
+  shortDescription String?
+  description      String?
+  image            String?
+
+  date      DateTime?
+  startTime String?
+  endTime   String?
+
+  duration String?
+  level    String?
+
+  location String?
+  mode     String?
+
+  price Decimal @db.Decimal(10, 2)
+
+  whatYouLearn Json?
+  benefits     Json?
+
+  rating      Decimal? @db.Decimal(3, 2)
+  reviewCount Int      @default(0)
+
+  teacherId Int?
+  teacher   YogaTeacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+
+  status       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([teacherId])
+  @@index([status, displayOrder])
+  @@index([date])
+  @@index([location])
+  @@index([mode])
+}
+
+//
+// =========================
+// YOGA PROGRAM
+// =========================
+//
+
+model YogaProgram {
+  id               Int     @id @default(autoincrement())
+  title            String
+  shortDescription String?
+  description      String?
+  image            String?
+
+  duration String?
+
+  price Decimal @db.Decimal(10, 2)
+
+  rating      Decimal? @db.Decimal(3, 2)
+  reviewCount Int      @default(0)
+
+  includes Json?
+
+  status       Boolean @default(true)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, displayOrder])
 }
