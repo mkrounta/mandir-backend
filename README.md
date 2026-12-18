@@ -47,7 +47,7 @@ uploads/
 ### 1. Clone Repository
 
 ```bash id="3q9v1y"
-git clone https://github.com/yourusername/mandir-backend.git
+git clone https://github.com/mkrounta/mandir-backend.git
 cd mandir-backend
 ```
 
