@@ -183,7 +183,7 @@ http://localhost:5000/uploads/filename
 
 ## 👨‍💻 Developer
 
-Developed by **Munish Rounta**
+Developed by **Munish Kumar**
 
 ---
 
